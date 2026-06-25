@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کتێبخانەی ئۆنلاین</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icon.png">
+    <link rel="icon" href="assets/icon.png" type="image/png">
+
+    <style>
+        @media (max-width: 600px) {
+            header {
+                padding: 15px 10px !important;
+            }
+            .header-title-wrapper h1 {
+                font-size: 1.6rem !important;
+            }
+            .header-logo {
+                width: 40px !important;
+                height: 40px !important;
+            }
+            header p {
+                font-size: 0.9rem !important;
+                margin: 8px 0 15px 0 !important;
+            }
+            .action-buttons {
+                flex-direction: column;
+                gap: 8px !important;
+                width: 100%;
+            }
+            .action-buttons .btn-primary,
+            .action-buttons .btn-secondary {
+                width: 100% !important;
+                padding: 10px !important;
+                font-size: 0.85rem !important;
+                justify-content: center;
+                box-sizing: border-box;
+            }
+            .search-filter-section {
+                padding: 10px !important;
+            }
+            .search-box input {
+                padding: 10px 35px 10px 10px !important;
+                font-size: 0.9rem !important;
+            }
+            /* سکڕۆڵی ئاسۆیی دەگمەن و ڕێک بۆ جۆرەکان لەسەر مۆبایل */
+            .categories-container {
+                display: flex !important;
+                overflow-x: auto !important;
+                white-space: nowrap !important;
+                gap: 8px !important;
+                padding: 5px 0 10px 0 !important;
+                -webkit-overflow-scrolling: touch;
+            }
+            .cat-btn {
+                flex: 0 0 auto !important;
+                padding: 6px 12px !important;
+                font-size: 0.8rem !important;
+            }
+            .modal-content {
+                width: 95% !important;
+                padding: 15px !important;
+                margin: 10px auto !important;
+            }
+            .details-layout {
+                flex-direction: column !important;
+                align-items: center;
+                text-align: center;
+            }
+            .details-cover-wrapper img {
+                max-width: 140px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="header-title-wrapper">
+                <img src="assets/icon.png" alt="Library Logo" class="header-logo">
+                <h1>کتێبخانەی گشتی</h1>
+            </div>
+            
+            <p>کتێبخانەیەکی گشتی و ئازاد بۆ هاوبەشکردنی کتێب، مێژوو و ژیاننامە</p>
+            
+            <div class="action-buttons">
+                <button class="btn-primary" onclick="openModal('uploadModal')">
+                    <i class="fas fa-plus-circle"></i> پۆستکردنی نوێ
+                </button>
+                <a href="ImportantNote.html" class="btn-secondary" ">
+                    <i class="fas fa-info-circle"></i> تێبینی و ئامانجمان
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <section class="search-filter-section">
+        <div class="search-box">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchInput" placeholder="بگەڕێ بۆ ناوی کتێب یان نووسەر...">
+        </div>
+
+        <div class="categories-container">
+            <button class="cat-btn active" data-cat="all">📚 هەموو جۆرەکان</button>
+            <button class="cat-btn" data-cat="biography">👤 ژیاننامە</button>
+            <button class="cat-btn" data-cat="story">✍️ کورتە چیرۆک و ڕۆمان</button>
+            <button class="cat-btn" data-cat="economy">📈 ئابووری و دارایی</button>
+            <button class="cat-btn" data-cat="psychology">🧠 گەشەپێدانی مرۆیی و دەروونناسی</button>
+            <button class="cat-btn" data-cat="history">📜 مێژوو و جوگرافیا</button>
+            <button class="cat-btn" data-cat="religion">🕌 ئاینی و فەلسەفە</button>
+            <button class="cat-btn" data-cat="tech">💻 تەکنەلۆژیا و زانست</button>
+            <button class="cat-btn" data-cat="law">⚖️ یاسا و ڕامیاری</button>
+            <button class="cat-btn" data-cat="literature">🎨 ئەدەب و شیعر</button>
+        </div>
+    </section>
+
+    <div id="globalStatusMessage" class="status-message" style="display: none; max-width: 1200px; margin: 10px auto; width: calc(100% - 40px);"></div>
+
+    <main class="books-grid" id="booksGrid">
+        <div class="loading">چاوەڕوانبە، کتێبەکان لۆد دەبن...</div>
+    </main>
+
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('uploadModal')">&times;</span>
+            <h2><i class="fas fa-cloud-upload-alt"></i> پۆستکردنی بابەتێک</h2>
+            <form id="uploadForm">
+                <div class="form-group">
+                    <label>جۆری بابەتەکە دیاریبکە:</label>
+                    <select id="itemCategory" required onchange="toggleFormFields()">
+                        <option value="story">✍️ کورتە چیرۆک و ڕۆمان</option>
+                        <option value="biography">👤 ژیاننامە</option>
+                        <option value="economy">📈 ئابووری و دارایی</option>
+                        <option value="psychology">🧠 گەشەپێدانی مرۆیی و دەروونناسی</option>
+                        <option value="history">📜 مێژوو و جوگرافیا</option>
+                        <option value="religion">🕌 ئاینی و فەلسەفە</option>
+                        <option value="tech">💻 تەکنەلۆژیا و زانست</option>
+                        <option value="law">⚖️ یاسا و ڕامیاری</option>
+                        <option value="literature">🎨 ئەدەب و شیعر</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label id="titleLabel">ناوی کتێب:</label>
+                    <input type="text" id="itemTitle" required placeholder="بۆ نموونە: بەخۆنازین لای نالی و موتەنەببی">
+                </div>
+
+                <div class="form-group" id="authorGroup">
+                    <label id="authorLabel">ناوی نووسەر:</label>
+                    <input type="text" id="itemAuthor" placeholder="بۆ نموونە: نالی">
+                </div>
+
+                <div class="form-group">
+                    <label id="coverLabel">وێنەی بەرگە:</label>
+                    <input type="file" id="itemCover" accept="image/*" required>
+                </div>
+
+                <div id="pdfSection">
+                    <div class="form-group">
+                        <label>کتێبەکە چەند بەشە؟</label>
+                        <input type="number" id="partsCount" value="1" min="1" onchange="generatePdfInputs()">
+                    </div>
+                    <div id="pdfInputsContainer"></div>
+                </div>
+
+                <div class="form-group">
+                    <label id="descLabel">کورتەیەک یان دەقی بابەتەکە:</label>
+                    <textarea id="itemDescription" rows="4" placeholder="زانیاری زیاتر بنووسە..."></textarea>
+                </div>
+
+                <div id="uploadStatusMessage" class="status-message" style="display: none;"></div>
+
+                <button type="submit" class="btn-submit">بڵاوکردنەوە</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="detailsModal" class="modal">
+        <div class="modal-content details-content">
+            <span class="close-btn" onclick="closeModal('detailsModal')">&times;</span>
+            <div class="details-layout">
+                <div class="details-cover-wrapper">
+                    <img id="detailCover" src="" alt="بەرگی کتێب">
+                </div>
+                <div class="details-info">
+                    <h2 id="detailTitle"></h2>
+                    <h3 id="detailAuthor"></h3>
+                    <span id="detailCategory" class="badge"></span>
+                    <p id="detailDescription"></p>
+                    <div id="detailPdfLinks" class="pdf-links-container"></div>
+<div id="editSection" class="edit-panel" style="display: none;">
+    <h4 style="margin-bottom: 15px;">دەستکاریکردنی زانیارییەکان</h4>
+    
+    <div class="form-group">
+        <label>ناونیشان:</label>
+        <input type="text" id="editTitleInput" class="edit-input">
+    </div>
+    
+    <div class="form-group">
+        <label>ناوی نووسەر:</label>
+        <input type="text" id="editAuthorInput" class="edit-input">
+    </div>
+    
+    <div class="form-group">
+        <label>کورتەی بابەت:</label>
+        <textarea id="editDescInput" class="edit-textarea"></textarea>
+    </div>
+    
+    <div class="form-group">
+        <label>گۆڕینی وێنەی بەرگ:</label>
+        <input type="file" id="editCoverInput" accept="image/*" class="file-input">
+    </div>
+
+    <div class="edit-actions">
+        <button onclick="saveBookEdit()" class="btn-submit">پاشەکەوتکردن</button>
+        <button onclick="cancelBookEdit()" class="btn-cancel">پاشگەزبوونەوە</button>
+    </div>
+</div>
+
+                    <div id="deleteConfirmSection" style="display: none; margin-top: 15px; background: #fff0f0; padding: 15px; border-radius: 10px; border: 1px solid #ffccd5;">
+                        <p style="color: #d90429; font-weight: bold; font-size: 0.9rem; margin-bottom: 10px;">ئایا بەڕاستی دڵنیای لە سڕینەوەی ئەم بابەتە؟</p>
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="confirmDeleteBook()" class="btn-delete" style="padding: 6px 12px; font-size: 0.85rem;">بەڵێ، بسڕەوە</button>
+                            <button onclick="cancelDeleteBook()" class="btn-edit" style="background: #6c757d; color: white; padding: 6px 12px; font-size: 0.85rem;">نەخێر</button>
+                        </div>
+                    </div>
+
+                    <div id="detailsStatusMessage" class="status-message" style="display: none; margin-top: 15px;"></div>
+                    
+                    <div class="admin-actions" id="adminActionsContainer">
+                        <button id="btnEdit" class="btn-edit"><i class="fas fa-edit"></i> دەستکاریکردن</button>
+                        <button id="btnDelete" class="btn-delete"><i class="fas fa-trash"></i> سڕینەوە</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="app.js"></script>
+</body>
+</html>

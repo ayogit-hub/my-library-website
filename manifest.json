@@ -1,0 +1,15 @@
+{
+  "name": "کتێبخانەی ئۆنلاین",
+  "short_name": "کتێبخانە",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e3c72",
+  "icons": [
+    {
+      "src": "assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
